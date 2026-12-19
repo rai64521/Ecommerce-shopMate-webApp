@@ -4,11 +4,11 @@ import {
   createProduct,
   fetchAllProducts,
   updateProduct,
-//   deleteProduct,
-//   fetchSingleProduct,
-//   postProductReview,
-//   deleteReview,
-//   fetchAIFilteredProducts,
+  deleteProduct,
+  fetchSingleProduct,
+  postProductReview,
+  deleteReview,
+  fetchAIFilteredProducts,
 } from "../controllers/productController.js";
 
 import {
@@ -38,13 +38,13 @@ router.put(
   updateProduct
 );
 
-// // Delete a product (Admin only)
-// router.delete(
-//   "/admin/delete/:productId",
-//   isAuthenticated,
-//   authorizedRoles("Admin"),
-//   deleteProduct
-// );
+// Delete a product (Admin only)
+router.delete(
+  "/admin/delete/:productId",
+  isAuthenticated,
+  authorizedRoles("Admin"),
+  deleteProduct
+);
 
 // // ==========================================
 // // PRODUCT ROUTES
@@ -53,36 +53,36 @@ router.put(
 // Get all products
 router.get("/", fetchAllProducts);
 
-// // Get a single product by ID
-// router.get("/singleProduct/:productId", fetchSingleProduct);
+// Get a single product by ID
+router.get("/singleProduct/:productId", fetchSingleProduct);
 
 // // ==========================================
 // // PRODUCT REVIEW ROUTES
 // // ==========================================
 
-// // Post a product review (Authenticated users)
-// router.put(
-//   "/post-new/review/:productId",
-//   isAuthenticated,
-//   postProductReview
-// );
+// Post a product review (Authenticated users)
+router.put(
+  "/post-new/review/:productId",
+  isAuthenticated,
+  postProductReview
+);
 
-// // Delete a product review (Authenticated users)
-// router.delete(
-//   "/delete/review/:productId",
-//   isAuthenticated,
-//   deleteReview
-// );
+// Delete a product review (Authenticated users)
+router.delete(
+  "/delete/review/:productId",
+  isAuthenticated,
+  deleteReview
+);
 
 // // ==========================================
 // // AI PRODUCT SEARCH ROUTE
 // // ==========================================
 
-// // Search products using AI (Authenticated users)
-// router.post(
-//   "/ai-search",
-//   isAuthenticated,
-//   fetchAIFilteredProducts
-// );
+// Search products using AI (Authenticated users)
+router.post(
+  "/ai-search",
+  isAuthenticated,
+  fetchAIFilteredProducts
+);
 
 export default router;
