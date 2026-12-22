@@ -3,7 +3,8 @@ import { X, Mail, Lock, User } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { toggleAuthPopup } from "../../store/slices/popupSlice";
-import { forgotPassword, register } from "../../store/slices/authSlice";
+import { forgotPassword, register, login, resetPassword } from "../../store/slices/authSlice";
+// import { openAuthPopup } from "../../store/slices/popupSlice";
 
 const LoginModal = () => {
   const dispatch = useDispatch();
@@ -33,12 +34,13 @@ const LoginModal = () => {
       }
     }, [location.pathname, dispatch]);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
       e.preventDefault();
 
       const data = new FormData();
       data.append("email", formData.email);
       data.append("password", formData.password);
+
       if(mode === "signup") data.append("name", formData.name);
 
       if(mode === "forgot"){
@@ -60,6 +62,25 @@ const LoginModal = () => {
         return;
 
       }
+       
+    //AI Code
+
+//     if (mode === "reset") {
+//     const token = location.pathname.split("/").pop();
+
+//     const result = await dispatch(resetPassword({
+//     token,
+//     password: formData.password,
+//     confirmPassword: formData.confirmPassword
+//   }));
+
+//   if (resetPassword.fulfilled.match(result)) {
+//     navigate("/");
+//     dispatch(openAuthPopup());
+//   }
+
+//   return;
+// }
       if(mode === "signup"){
         dispatch(register(data));
       }else{
@@ -87,15 +108,168 @@ const LoginModal = () => {
           {
             mode === "reset"
             ? "Reset Password" : mode === "signup"
-            ? "create Account" : mode === "forgot" 
-            ? "forgot Password" : "welcome Back"
+            ? "Create Account" : mode === "forgot" 
+            ? "Forgot Password" : "Welcome Back"
           }
         </h2>
-        <button onClick={() => dispatch(toggleAuthPopup())} >
-
+        <button className="p-2 rounded-lg glass-card hover:glow-on-hover animate-smooth"  onClick={() => dispatch(toggleAuthPopup())} >
+           <X className="w-5 h-5 text-primary"/>
         </button>
 
       </div>
+      {/* AUTHENTICATION FORM */}
+
+      <form onSubmit={handleSubmit} className="space-y-4" >
+          {/* FULL NAME - ONLY FOR SIGNUP */}
+          {
+            mode === "signup" && (
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input
+                type="text"
+                placeholder="Full Name" 
+                value={formData.name}
+                onChange={(e) => {
+                  setFormDate({...formData, name: e.target.value});
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-secondary border border-border rounded-lg focus:outline-none" 
+                required
+                />
+
+              </div>
+            )
+          }
+          {/* EMAIL - ALWAYS VISISBLE EXCEPT RESET MODE */}
+
+          {
+            mode !== "reset" && (
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input 
+                type="email"
+                placeholder="Email Address" 
+                value={formData.email} onChange={(e) => {
+                setFormDate({...formData, email: e.target.value});
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-secondary border border-border rounded-lg focus:outline-none" 
+                required
+                />
+
+              </div>
+            )
+          }
+
+          {/* PASSWORD - ALWAYS VISIBLE EXCEPT FOR FORGOT MODE */}
+
+          
+          {
+            mode !== "forgot" && (
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input 
+                type="password"
+                placeholder="Password" 
+                value={formData.password} onChange={(e) => {
+                setFormDate({...formData, password: e.target.value});
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-secondary border border-border rounded-lg focus:outline-none" 
+                required
+                />
+
+              </div>
+            )
+          }
+
+
+           {/* CONFIRM PASSWORD - ONLY VISIBLE FOR RESET MODE */}
+
+          
+          {
+            mode === "reset" && (
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input 
+                type="password"
+                placeholder="Confirm Password" 
+                value={formData.confirmPassword} onChange={(e) => {
+                setFormDate({...formData, confirmPassword: e.target.value});
+                }}
+                className="w-full pl-10 pr-4 py-3 bg-secondary border border-border rounded-lg focus:outline-none" 
+                required
+                />
+
+              </div>
+            )
+          }
+
+          {/* FORGOT PASSWORD TOGGLE BUTTON/LINK */}
+
+          {
+            mode === "signin" && (
+              <div className="text-right text-sm" >
+                <button type="button" onClick={() => setMode("forgot")} className="text-primary hover:text-accent animate-smooth" >
+                  Forgot Password?
+                </button>
+              </div>
+            )
+          }
+
+          {/* SUBMIT BUTTON */}
+          <button type="submit" disabled={isLoading} className={`w-full py-3 gradient-primary flex justify-center items-center gap-2 text-primary-foreground rounded-lg font-semibold animate-smooth ${isLoading
+            ? "opacity-70 cursor-not-allowed"
+            : "hover:glow-on-hover"
+          }`} >
+
+            {
+              isLoading ? (<>
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>
+                {
+                  mode === "reset" ? "Reseting password..."
+                  :mode === "signup" ? "Signing up..."
+                  :mode === "forgot" ? "Requesting for email..." 
+                  : "Signing in..."}{" "}
+
+                
+              </span>
+              </>
+              ): mode === "reset" ?  (
+                 "Reset Password"
+              ) :( mode === "signup") ? (
+                "Create Account"
+              ) 
+                :(mode === "forgot") ? (
+                  "Send Reset Email"
+              )
+              :(
+                "Sign In"
+              )
+                        }
+          </button>
+
+
+
+      </form>
+
+      {/* MODE TOGGLE */}
+      {["signin" , "signup"].includes(mode) && (
+        <div className="mt-6 text-center">
+          <button type="button"
+           onClick={() => {
+            setMode((prev) => (prev === "signup" ? "signin" : "signup"));
+          }}  
+          className="text-pretty hover:text-accent animate-smooth"
+          >
+            {
+              mode === "signup" ? "Already have an account ? Sign in"
+              : "Don't have an account ? Sign up"
+            }
+          </button>
+        </div>
+      ) }
+
+      
+
     </div>
 
 
@@ -105,3 +279,8 @@ const LoginModal = () => {
 };
 
 export default LoginModal;
+
+
+
+
+

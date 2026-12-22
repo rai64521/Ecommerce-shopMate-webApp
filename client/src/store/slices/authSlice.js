@@ -71,6 +71,35 @@ export const resetPassword = createAsyncThunk("auth/password/reset", async({toke
   }
 });
 
+// AI Code
+
+// export const resetPassword = createAsyncThunk(
+//   "auth/password/reset",
+//   async ({token, password, confirmPassword}, thunkAPI) => {
+//     try {
+//       const res = await axiosInstance.put(
+//         `/auth/password/reset/${token}`,
+//         {password, confirmPassword}
+//       );
+
+//       toast.success(res.data.message);
+
+//       // Open profile sidebar after successful reset
+//       thunkAPI.dispatch(toggleAuthPopup());
+
+//       return res.data.user;
+
+//     } catch (error) {
+//       const message = error.response.data.message ||
+//         "Something went wrong. Please try again.";
+
+//       toast.error(message);
+//       return thunkAPI.rejectWithValue(message);
+//     }
+//   }
+// );
+
+
 export const updatePassword = createAsyncThunk("auth/password/update", async(data, thunkAPI) => {
   try {
     const res = await axiosInstance.put(`/auth/password/update`,data);
@@ -130,7 +159,7 @@ const authSlice = createSlice({
     })
     .addCase(getUser.pending, (state, action) => {
       state.isCheckingAuth = true;
-      state.authUser = null;
+      // state.authUser = null;
     })
     .addCase(getUser.fulfilled, (state, action) => {
       state.isCheckingAuth = false;

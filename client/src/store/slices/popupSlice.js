@@ -12,7 +12,8 @@ const popupSlice = createSlice({
   reducers: {
     toggleAuthPopup(state){
       state.isAuthPopupOpen = !state.isAuthPopupOpen;
-    },
+    },  
+    
     toggleSidebar(state) {
       state.isSidebarOpen = !state.isSidebarOpen;
     },

@@ -3,7 +3,7 @@ import Stripe from "stripe";
 
 
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
 export async function generatePaymentIntent(orderId, totalPrice) {
     try {
         const paymentIntent = await stripe.paymentIntents.create({

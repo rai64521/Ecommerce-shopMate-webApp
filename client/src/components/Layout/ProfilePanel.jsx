@@ -11,9 +11,9 @@ const ProfilePanel = () => {
   const {isAuthPopupOpen} = useSelector((state) => state.popup);
   const {authUser, isUpdatingProfile, isUpdatingPassword} = useSelector((state) => state.auth);
 
-  const { name, setName} = useState(authUser?.name || "");
-  const { email, setEmail} = useState(authUser?.name || "");
-  const { avatar, setAvatar} = useState(null);
+  const [ name, setName] = useState(authUser?.name || "");
+  const [ email, setEmail] = useState(authUser?.name || "");
+  const [ avatar, setAvatar] = useState(null);
 
   useEffect(() => {
     if(authUser){
@@ -22,10 +22,11 @@ const ProfilePanel = () => {
     }
   }, [authUser]);
 
-  const { showPassword, setShowPassword} = useState("");
-  const { currentPassword, setCurrentPassword} = useState("");
-  const { newPassword, setNewPassword} = useState("");
-  const { confirmNewPassword, setConfirmNewPassword} = useState("");
+// const [showPassword, setShowPassword] = useState(false);
+const [showPassword, setShowPassword] = useState("");
+const [currentPassword, setCurrentPassword] = useState("");
+const [newPassword, setNewPassword] = useState("");
+const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   const handleLogout = () => {
     dispatch(logout())
@@ -44,7 +45,14 @@ const ProfilePanel = () => {
     formData.append("currentPassword", currentPassword);
     formData.append("newPassword", newPassword);
     formData.append("confirmNewPassword", confirmNewPassword);
-    dispatch(updatePassword());
+    dispatch(updatePassword(formData));
+
+    //AI code
+//     dispatch(updatePassword({
+//      currentPassword,
+//      newPassword,
+//      confirmNewPassword
+// }));
   };
 
   if(!isAuthPopupOpen || !authUser) return null;
@@ -53,6 +61,14 @@ const ProfilePanel = () => {
 
      {/* OVERLAY */}
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" onClick={() => dispatch(toggleSidebar())} />
+    
+    // AI Code
+     {/* OVERLAY */}
+    {/* <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40" 
+   
+      onClick={() => dispatch(toggleAuthPopup())}
+
+    /> */}
 
     {/* Profile panel */}
     <div className="fixed right-0 top-0 h-full w-96 z-50 glass-panel animate-slide-in-right overflow-y-auto">
@@ -139,7 +155,7 @@ const ProfilePanel = () => {
                 <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Confirm Password" 
-                value={newPassword} 
+                value={confirmNewPassword} 
                 onChange={(e)=> setConfirmNewPassword(e.target.value)} 
                 className="w-full p-2 rounded border border-border bg-secondary text-foreground"  />
 
@@ -151,7 +167,7 @@ const ProfilePanel = () => {
                       <EyeOff className="w-4 h-4 text-primary"/>
                     ):
                     (
-                      <EyeOff className="w-4 h-4 text-primary"/>
+                      <Eye className="w-4 h-4 text-primary"/>
                     )
                    }
                    {showPassword ? "Hide" : "Show"} Passwords
