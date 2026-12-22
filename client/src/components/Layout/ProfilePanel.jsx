@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {logout, updatePassword, updateProfile} from "../../store/slices/authSlice"
 import { toggleAuthPopup } from "../../store/slices/popupSlice";
+// import { toggleSidebar } from "../../store/slices/popupSlice";
 
 const ProfilePanel = () => {
   const dispatch = useDispatch();
