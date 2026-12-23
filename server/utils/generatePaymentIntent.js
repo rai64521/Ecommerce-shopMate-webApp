@@ -4,6 +4,7 @@ import Stripe from "stripe";
 
 
 
+
 export async function generatePaymentIntent(orderId, totalPrice) {
     try {
         const paymentIntent = await stripe.paymentIntents.create({
