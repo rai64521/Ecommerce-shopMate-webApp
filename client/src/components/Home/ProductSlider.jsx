@@ -106,7 +106,7 @@ const ProductSlider = ({ title, products }) => {
 
                             
                             {
-                              [...Array(5)].map((__, i) => {
+                              [...Array(5)].map((_, i) => {
 
                                 return (
                                 <Star key={i} className={`w-4 h-4 ${
