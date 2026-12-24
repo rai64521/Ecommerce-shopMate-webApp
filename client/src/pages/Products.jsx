@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { fetchAllProducts } from "../store/slices/productSlice";
+import { toggleAIModal } from "../store/slices/popupSlice";
 
 const Products = () => {
   const {products, totalProducts} = useSelector((state) => state.product);
@@ -119,7 +120,7 @@ const Products = () => {
                           return(
                             <button 
                             key={rating} 
-                            onClick={() => setSelectedRating(selectedRating === "rating ? 0 : rating")}
+                            onClick={() => setSelectedRating(selectedRating === rating ? 0 : rating)}
                             className={`flex items-center space-x-2 w-full p-2 rounded ${selectedRating === rating 
                               ? "bg-primary/20" 
                               : "hover:bg-secondary"}`}
@@ -203,7 +204,9 @@ const Products = () => {
 
                     </button>
                     {
+                    
                       categories.map((category) => {
+                        return(
                         <button 
                         key={category.id}
                         onClick={() => setSelectedCategory(category.name)}
@@ -217,7 +220,9 @@ const Products = () => {
                           {category.name}
 
                         </button>
-                      })
+                      )
+                      
+                    })
                     }
                   </div>
 

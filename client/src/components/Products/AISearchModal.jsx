@@ -3,6 +3,7 @@ import { X, Search, Sparkles } from "lucide-react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleAIModal } from "../../store/slices/popupSlice";
+import { fetchProductWithAI } from "../../store/slices/productSlice";
 
 const AISearchModal = () => {
   const [userPrompt, setUserPrompt] = useState("");
@@ -16,10 +17,16 @@ const AISearchModal = () => {
     'Find best tablet for gameing'
   ]
   const dispatch = useDispatch();
-  const handleSearch = () => {
-    e.preventDefault();
-    dispatch(fetchProductWithAI(userPrompt));
-  }
+  // const handleSearch = () => {
+  //   e.preventDefault();
+  //   dispatch(fetchProductWithAI(userPrompt));
+  // }
+
+  //AI CODE
+  const handleSearch = (e) => {
+  e.preventDefault();
+  dispatch(fetchProductWithAI(userPrompt));
+};
 
   if(!isAIPopupOpen) return null;
   return (
@@ -28,7 +35,7 @@ const AISearchModal = () => {
     z-50 flex items-center justify-center p-4"
     onClick={() => dispatch(toggleAIModal())}
     >
-      <div
+      <div   onClick={(e) => e.stopPropagation()}
         className="bg-background/95 backdrop-blur-md border 
       border-border rounded-2xl p-8 w-full max-w-2xl"
       >

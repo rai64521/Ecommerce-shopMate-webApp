@@ -65,17 +65,39 @@ export const postReview = createAsyncThunk("product/post-review",
     }
   });
 
-  export const fetchProductWithAI = createAsyncThunk("product/ai-search",
-  async(id, thunkAPI) => {
+  // export const fetchProductWithAI = createAsyncThunk("product/ai-search",
+  // async(id, thunkAPI) => {
+  //   try {
+  //     const res = await axiosInstance.post(`/product/ai-search`, userPrompt);
+  //     thunkAPI.dispatch(toggleAIModal())
+  //     return res.data;
+  //   } catch (error) {
+  //     toast.error(error.response.data.message);
+  //     return thunkAPI.rejectWithValue(error.response.data.message || "Failed to fetch AI Filtered products")
+  //   }
+  // });
+
+  //AI CODE
+ export const fetchProductWithAI = createAsyncThunk(
+  "product/ai-search",
+  async(userPrompt, thunkAPI) => {
     try {
-      const res = await axiosInstance.post(`/product/ai-search`, userPrompt);
-      thunkAPI.dispatch(toggleAIModal())
+      const res = await axiosInstance.post(
+        `/product/ai-search`,
+        { userPrompt }
+      );
+
       return res.data;
+
     } catch (error) {
-      toast.error(error.response.data.message);
-      return thunkAPI.rejectWithValue(error.response.data.message || "Failed to fetch AI Filtered products")
+      toast.error(error.response?.data?.message || "Failed to fetch AI Filtered products");
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "Failed to fetch AI Filtered products"
+      );
     }
-  });
+  }
+);
 
   
 
@@ -101,7 +123,7 @@ const productSlice = createSlice({
     })
     .addCase(fetchAllProducts.fulfilled, (state, action) => {
       state.loading = false;
-      state.action = action.payload.products;
+      state.products = action.payload.products;
       state.newProducts = action.payload.newProducts;
       state.topRatedProducts = action.payload.topRatedProducts;
       state.totalProducts = action.payload.totalProducts;
@@ -114,23 +136,36 @@ const productSlice = createSlice({
       state.loading = true;
 
     })
-    .addCase(fetchProductDetails.fulfilled, (state, action) => {
-      state.loading = false;
-      state.productDetails = action.payload;
-      state.productDetails = action.payload.reviews;
+    // .addCase(fetchProductDetails.fulfilled, (state, action) => {
+    //   state.loading = false;
+    //   state.productDetails = action.payload;
+    //   state.productDetails = action.payload.reviews;
       
 
-    })
+    // })
+
+    //AI CODE
+    .addCase(fetchProductDetails.fulfilled, (state, action) => {
+     state.loading = false;
+     state.productDetails = action.payload;
+     state.productReviews = action.payload.reviews || [];
+   })
     .addCase(fetchProductDetails.rejected, (state) => {
       state.loading = false;
     })
     .addCase(postReview.pending, (state) => {
       state.isPostingReview = true;
     })
-    .addCase(postReview.fulfilled, (state) => {
-      state.isPostingReview = false;
-      state.productReviews = [action.payload, ...state.productReviews]
-    })
+    // .addCase(postReview.fulfilled, (state) => {
+    //   state.isPostingReview = false;
+    //   state.productReviews = [action.payload, ...state.productReviews]
+    // })
+
+    //AI CODE
+    .addCase(postReview.fulfilled, (state, action) => {
+  state.isPostingReview = false;
+  state.productReviews = [action.payload, ...state.productReviews];
+})
     .addCase(postReview.rejected, (state) => {
       state.isPostingReview = false;
     })
@@ -139,10 +174,19 @@ const productSlice = createSlice({
     .addCase(deleteReview.pending, (state) => {
       state.isReviewDeleting = true;
     })
-    .addCase(deleteReview.fulfilled, (state) => {
-      state.isReviewDeleting = false;
-      state.productReviews = state.productReviews.filter(review => review.review_id !== action.payload)
-    })
+    // .addCase(deleteReview.fulfilled, (state) => {
+    //   state.isReviewDeleting = false;
+    //   state.productReviews = state.productReviews.filter(review => review.review_id !== action.payload)
+    // })
+
+    //AI CODE
+
+    .addCase(deleteReview.fulfilled, (state, action) => {
+  state.isReviewDeleting = false;
+  state.productReviews = state.productReviews.filter(
+    review => review.review_id !== action.payload
+  );
+})
     .addCase(deleteReview.rejected, (state) => {
       state.isReviewDeleting = false;
     })
@@ -150,10 +194,16 @@ const productSlice = createSlice({
      .addCase(fetchProductWithAI.pending, (state) => {
       state.aiSearching = true;
     })
+    // .addCase(fetchProductWithAI.fulfilled, (state, action) => {
+    //   state.aiSearching = false;
+    //   state.products = action.payload.products.length;
+    // })
+
+    //AI CODE
     .addCase(fetchProductWithAI.fulfilled, (state, action) => {
-      state.aiSearching = false;
-      state.products = action.payload.products.length;
-    })
+  state.aiSearching = false;
+  state.products = action.payload.products;
+})
     .addCase(fetchProductWithAI.rejected, (state) => {
       state.aiSearching = false;
     })
