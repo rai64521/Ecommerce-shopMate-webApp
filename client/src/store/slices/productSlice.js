@@ -136,20 +136,23 @@ const productSlice = createSlice({
       state.loading = true;
 
     })
-    // .addCase(fetchProductDetails.fulfilled, (state, action) => {
-    //   state.loading = false;
-    //   state.productDetails = action.payload;
-    //   state.productDetails = action.payload.reviews;
+
+    // Fixed:
+
+    .addCase(fetchProductDetails.fulfilled, (state, action) => {
+      state.loading = false;
+      state.productDetails = action.payload;
+      state.productReviews = action.payload.reviews;
       
 
-    // })
+    })
 
     //AI CODE
-    .addCase(fetchProductDetails.fulfilled, (state, action) => {
-     state.loading = false;
-     state.productDetails = action.payload;
-     state.productReviews = action.payload.reviews || [];
-   })
+  //   .addCase(fetchProductDetails.fulfilled, (state, action) => {
+  //    state.loading = false;
+  //    state.productDetails = action.payload;
+  //    state.productReviews = action.payload.reviews || [];
+  //  })
     .addCase(fetchProductDetails.rejected, (state) => {
       state.loading = false;
     })

@@ -2,6 +2,10 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Form } from "react-router-dom";
 
+import { Star } from "lucide-react";
+import { postReview, deleteReview } from "../../store/slices/productSlice";
+import { toast } from "react-toastify";
+
 const ReviewsContainer = ({ product, productReviews }) => {
   const {authUser} = useSelector((state) => state.auth);
   const {isReviewDeleting, isPostingReview} = useSelector((state) => state.product);
@@ -28,7 +32,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
         <div className="flex items-center space-x-2" >
 
           {
-            [...Array(5).map((_, i) => {
+            [...Array(5)].map((_, i) => {
               return(
                 <button 
                 key={i} 
@@ -37,7 +41,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
                 className={`text-2xl ${i < rating ? "text-yellow-400": "text-gray-300"}`}
                 > ☆ </button>
               )
-            })]
+            })
           }
 
         </div>
@@ -52,7 +56,7 @@ const ReviewsContainer = ({ product, productReviews }) => {
 
         <button type="submit"
                  disabled={isPostingReview} 
-                 className="px-6 py-2 rounded-lg bg-primary text-white font-semibold
+                 className="px-6 py-2 rounded-lg bg-primary text-primary-foreground font-semibold
                  hover:glow-on-hover animate-smooth disabled:opacity-50" >
 
                   {isPostingReview ? "Submitting..." : "Submit Review"}
