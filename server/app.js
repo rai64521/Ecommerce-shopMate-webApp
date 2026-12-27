@@ -1,100 +1,250 @@
+// import express from "express";
+// import { config } from "dotenv";
+// import cors from "cors"
+// import cookieParser from "cookie-parser";
+// import fileUpload from "express-fileupload";
+// import { createTables } from "./utils/createTables.js";
+// import { errorMiddleware } from "./middlewares/errorMiddleware.js";
+// import authRouter from "./router/authRoutes.js"
+// import productRouter from "./router/productRoutes.js"
+// import adminRouter from "./router/adminRoutes.js"
+// import Stripe from "stripe";
+// import database from "./database/db.js";
+// import orderRouter from "./router/orderRoutes.js"
+
+
+// const app = express();
+
+
+// config({path: "./config/config.env" });
+
+// app.use(cors({
+//     origin: [process.env.FRONTEND_URL, process.env.DASHBOARD_URL],
+//     methods: ["GET", "POST", "PUT", "DELETE"],
+//     credentials: true,
+// })
+// );
+
+// app.post("/api/v1/payment/webhook", express.raw({type: "application/json"}), async(req, res,) => {
+//     const sig = req.headers["stripe-signature"];
+//     let event;
+//     try {
+//         event = Stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+//     } catch (error) {
+//         return res.status(400).send(`Webhook Error: ${error.message || error}`);
+//     }
+
+//     //handling the event
+//     if(event.type === "payment_intent.succeeded"){
+//         const paymentIntent_client_secret = event.data.object.client_secret;
+
+//         try {
+//             // finding and update payment
+//             const updatedPaymentStatus = "paid";
+//             const paymentTableUpdateResult = await database.query(`UPDATE payments SET payment_status = $1 WHERE payment_intent_id $2 RETURNING *`, [updatedPaymentStatus, paymentIntent_client_secret]);
+
+//             const orderTableUpdateResult = await database.query(`
+//                 UPDATE orders SET paid_at = NOW() WHERE id = $1 RETURNING *
+                
+//                 `, [paymentTableUpdateResult.rows[0].order_id]);
+
+//             // Reduce stock for each product
+            
+//             const orderId = paymentTableUpdateResult.rows[0].order_id;
+//             const {rows: orderedItems} = await database.query(`
+                
+//                 SELECT product_id, quantity FROM order_items WHERE order_id = $1
+//                 `, [orderId]);
+
+//             // for each ordered item reduce the product stock
+
+//             for(const item of orderedItems){
+//                 await database.query(`
+//                     UPDATE products SET stock = stock - $1 WHERE id = $2
+//                     `, [item.quantity, item.product_id]);
+//             }
+//         } catch (error) {
+//             return res.status(500).send(`Error updating paid_at timestamp in orders table.`)
+//         }
+//     }
+//     res.status(200).send({received: true})
+// })
+
+// app.use(cookieParser());
+// app.use(express.json());
+// app.use(express.urlencoded({extended: true }));
+
+// app.use(
+//     // fileUpload({
+//     //     tempFileDir:"./uploads",
+//     //     useTempFiles: true,
+//     // })
+//     fileUpload({
+//     useTempFiles: true,
+//     tempFileDir: "./uploads/",
+//     createParentPath: true,
+// })
+// );
+
+// app.use("/api/v1/auth", authRouter);
+// app.use("/api/v1/product", productRouter);
+// app.use("/api/v1/admin", adminRouter);
+// app.use("/api/v1/order", orderRouter);
+
+// createTables();
+
+// app.use(errorMiddleware);
+
+// export default app
+
+
+
+
+
+
 import express from "express";
 import { config } from "dotenv";
-import cors from "cors"
+import cors from "cors";
 import cookieParser from "cookie-parser";
 import fileUpload from "express-fileupload";
+
 import { createTables } from "./utils/createTables.js";
 import { errorMiddleware } from "./middlewares/errorMiddleware.js";
-import authRouter from "./router/authRoutes.js"
-import productRouter from "./router/productRoutes.js"
-import adminRouter from "./router/adminRoutes.js"
+
+import authRouter from "./router/authRoutes.js";
+import productRouter from "./router/productRoutes.js";
+import adminRouter from "./router/adminRoutes.js";
+import orderRouter from "./router/orderRoutes.js";
+
 import Stripe from "stripe";
 import database from "./database/db.js";
-import orderRouter from "./router/orderRoutes.js"
-
 
 const app = express();
 
-config({path: "./config/config.env" });
+config({ path: "./config/config.env" });
 
+// Stripe instance
+
+
+// CORS
 app.use(cors({
-    origin: [process.env.FRONTEND_URL, process.env.DASHBOARD_URL],
+    origin: [
+        process.env.FRONTEND_URL,
+        process.env.DASHBOARD_URL
+    ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
-})
-);
+}));
 
-app.post("/api/v1/payment/webhook", express.raw({type: "application/json"}), async(req, res,) => {
-    const sig = req.headers["stripe-signature"];
-    let event;
-    try {
-        event = Stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
-    } catch (error) {
-        return res.status(400).send(`Webhook Error: ${error.message || error}`);
-    }
+// STRIPE WEBHOOK
+// Must be before express.json()
+app.post(
+    "/api/v1/payment/webhook",
+    express.raw({ type: "application/json" }),
+    async (req, res) => {
 
-    //handling the event
-    if(event.type === "payment_intent.succeeded"){
-        const paymentIntent_client_secret = event.data.object.client_secret;
+        const sig = req.headers["stripe-signature"];
+        let event;
 
         try {
-            // finding and update payment
-            const updatedPaymentStatus = "paid";
-            const paymentTableUpdateResult = await database.query(`UPDATE payments SET payment_status = $1 WHERE payment_intent_id $2 RETURNING *`, [updatedPaymentStatus, paymentIntent_client_secret]);
+            event = stripe.webhooks.constructEvent(
+                req.body,
+                sig,
+                "whsec_8ed25b9db2e27fcf35363b7d000a502e580c580b7eec0e1f386b3a5dd777771d"
+            );
 
-            const orderTableUpdateResult = await database.query(`
-                UPDATE orders SET paid_at = NOW() WHERE id = $1 RETURNING *
-                
-                `, [paymentTableUpdateResult.rows[0].order_id]);
+        } catch (error) {
+            console.log("Webhook Signature Error:", error.message);
+            return res.status(400).send(
+                `Webhook Error: ${error.message}`
+            );
+        }
 
-            // Reduce stock for each product
-            
-            const orderId = paymentTableUpdateResult.rows[0].order_id;
-            const {rows: orderedItems} = await database.query(`
-                
-                SELECT product_id, quantity FROM order_items WHERE order_id = $1
+        if (event.type === "payment_intent.succeeded") {
+
+            const paymentIntent = event.data.object;
+
+            try {
+                // Update payment status
+                const paymentResult = await database.query(`
+                    UPDATE payments
+                    SET payment_status = $1
+                    WHERE payment_intent_id = $2
+                    AND payment_status = 'Pending'
+                    RETURNING order_id
+                `, ["Paid", paymentIntent.id]);
+
+                if (paymentResult.rows.length === 0) {
+                    return res.status(200).json({
+                        received: true,
+                        message: "Payment already processed or not found"
+                    });
+                }
+
+                const orderId = paymentResult.rows[0].order_id;
+
+                // Update order paid_at
+                await database.query(`
+                    UPDATE orders
+                    SET paid_at = NOW()
+                    WHERE id = $1
                 `, [orderId]);
 
-            // for each ordered item reduce the product stock
+                // Fetch ordered products
+                const { rows: orderedItems } = await database.query(`
+                    SELECT product_id, quantity
+                    FROM order_items
+                    WHERE order_id = $1
+                `, [orderId]);
 
-            for(const item of orderedItems){
-                await database.query(`
-                    UPDATE products SET stock = stock - $1 WHERE id = $2
+                // Reduce product stock
+                for (const item of orderedItems) {
+
+                    await database.query(`
+                        UPDATE products
+                        SET stock = stock - $1
+                        WHERE id = $2
                     `, [item.quantity, item.product_id]);
-            }
-        } catch (error) {
-            return res.status(500).send(`Error updating paid_at timestamp in orders table.`)
-        }
-    }
-    res.status(200).send({received: true})
-})
 
+                }
+
+                console.log("Payment Successful:", paymentIntent.id);
+                console.log("Order Paid:", orderId);
+
+            } catch (error) {
+                console.log("Webhook Database Error:", error);
+
+                return res.status(500).send(
+                    "Error updating payment and order status."
+                );
+            }
+        }
+
+        res.status(200).json({ received: true });
+    }
+);
+
+// Middlewares
 app.use(cookieParser());
 app.use(express.json());
-app.use(express.urlencoded({extended: true }));
+app.use(express.urlencoded({ extended: true }));
 
-app.use(
-    // fileUpload({
-    //     tempFileDir:"./uploads",
-    //     useTempFiles: true,
-    // })
-    fileUpload({
+app.use(fileUpload({
     useTempFiles: true,
     tempFileDir: "./uploads/",
     createParentPath: true,
-})
-);
+}));
 
+// Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/product", productRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/order", orderRouter);
 
+// Create Tables
 createTables();
 
+// Error Middleware
 app.use(errorMiddleware);
 
-export default app
-
-
-
+export default app;

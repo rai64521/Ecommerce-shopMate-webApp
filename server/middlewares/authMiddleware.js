@@ -10,11 +10,21 @@ export const isAuthenticated = catchAsyncError(async(req, res, next) => {
     if(!token){
         return next(new ErrorHandler("Please login to access this resource.", 401));
     }
+    // const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+
+    // const user = await database.query("SELECT * FROM users WHERE id = $1 LIMIT 1", 
+    // [decoded.id]
+    // );
+
+    //AI CODE
     const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
-    const user = await database.query("SELECT * FROM users WHERE id = $1 LIMIT 1", 
+console.log("JWT ID:", decoded.id);
+
+const user = await database.query(
+    "SELECT * FROM users WHERE id = $1 LIMIT 1",
     [decoded.id]
-    );
+);
     
     req.user = user.rows[0];
     next();

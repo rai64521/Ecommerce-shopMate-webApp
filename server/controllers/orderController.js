@@ -3,6 +3,10 @@ import {catchAsyncError} from "../middlewares/catchAsyncError.js";
 import database from "../database/db.js";
 import {generatePaymentIntent} from "../utils/generatePaymentIntent.js"
 
+import Stripe from "stripe";
+
+
+
 export const placeNewOrder = catchAsyncError(async (req, res, next) => {
     const {full_name, state, city, country, address, pincode, phone, orderedItems} = req.body;
 
@@ -82,12 +86,20 @@ export const placeNewOrder = catchAsyncError(async (req, res, next) => {
     if(!paymentResponse.success){
         return next(new ErrorHandler("Payment failed. Try again.", 500));
     }
+    // res.status(200).json({
+    //     success: true,
+    //     message: "Order placed successfully. please proceed to payment",
+    //     paymentIntent: paymentResponse.clientSecret,
+    //     total_price,
+    // })
+    // AI CODE
     res.status(200).json({
-        success: true,
-        message: "Order placed successfully. please proceed to payment",
-        paymentIntent: paymentResponse.clientSecret,
-        total_price,
-    })
+    success: true,
+    message: "Order placed successfully. please proceed to payment",
+    paymentIntent: paymentResponse.clientSecret,
+    total_price,
+    orderId
+});
 
 
 
@@ -163,7 +175,7 @@ export const fetchMyOrders = catchAsyncError(async (req, res, next) => {
       FROM orders o
       LEFT JOIN order_items oi ON o.id = oi.order_id
       LEFT JOIN shipping_info s ON o.id = s.order_id
-      WHERE o.buyer_id = $1
+      WHERE o.buyer_id = $1 AND o.paid_at IS NOT NULL
       GROUP BY o.id, s.id
 
         `,[req.user.id]);
@@ -171,7 +183,7 @@ export const fetchMyOrders = catchAsyncError(async (req, res, next) => {
     res.status(200).json({
         success: true,
         message: "All your order are fetched",
-        myOrder: result.rows,
+        myOrders: result.rows,
     });
 });
 
@@ -256,4 +268,70 @@ export const deleteOrder = catchAsyncError(async(req, res, next) => {
         order: results.rows[0],
     });
     
+});
+
+
+
+// Additional AI CODE
+export const verifyOrderPayment = catchAsyncError(async (req, res, next) => {
+
+    const { orderId } = req.body;
+
+    if (!orderId) {
+        return next(new ErrorHandler("Order ID is required.", 400));
+    }
+
+    const result = await database.query(`
+        SELECT
+            o.id,
+            o.total_price,
+            p.payment_intent_id
+        FROM orders o
+        JOIN payments p ON p.order_id = o.id
+        WHERE o.id = $1 AND o.buyer_id = $2
+        LIMIT 1
+    `, [orderId, req.user.id]);
+
+    if (result.rows.length === 0) {
+        return next(new ErrorHandler("Order or payment not found.", 404));
+    }
+
+    const order = result.rows[0];
+
+    // Verify payment from Stripe
+    const paymentIntent = await stripe.paymentIntents.retrieve(
+        order.payment_intent_id
+    );
+
+    if (paymentIntent.status !== "succeeded") {
+        return next(new ErrorHandler("Payment is not successful.", 400));
+    }
+
+    // Verify amount and currency
+    if (
+        paymentIntent.amount_received !== Math.round(Number(order.total_price) * 100) ||
+        paymentIntent.currency !== "usd"
+    ) {
+        return next(new ErrorHandler("Payment amount verification failed.", 400));
+    }
+
+    // Update payment status
+    await database.query(`
+        UPDATE payments
+        SET payment_status = 'Paid'
+        WHERE order_id = $1
+    `, [orderId]);
+
+    // Update order paid_at
+    await database.query(`
+        UPDATE orders
+        SET paid_at = COALESCE(paid_at, NOW())
+        WHERE id = $1
+    `, [orderId]);
+
+    res.status(200).json({
+        success: true,
+        message: "Payment verified successfully."
+    });
+
 });

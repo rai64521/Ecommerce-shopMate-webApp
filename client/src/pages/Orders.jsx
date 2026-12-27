@@ -3,6 +3,7 @@ import { Filter, Package, Truck, CheckCircle, XCircle } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchMyOrders } from "../store/slices/orderSlice";
+import { Navigate } from "react-router-dom";
 
 const Orders = () => {
   const [statusFilter, setStatusFilter] = useState("All");
@@ -15,6 +16,8 @@ const Orders = () => {
   useEffect(() => {
     dispatch(fetchMyOrders())
   } , [dispatch]);
+
+  
 
   const filterOrders = myOrders.filter(
     order => statusFilter === "All" || order.order_status === statusFilter
@@ -59,12 +62,37 @@ const Orders = () => {
     }
   };
 
+  // AI CODE
+  const getImageUrl = (image) => {
+  if (!image) return "";
+
+  if (typeof image === "string") {
+    try {
+      const parsed = JSON.parse(image);
+      return typeof parsed === "string"
+        ? parsed
+        : parsed?.url || parsed?.secure_url || "";
+    } catch {
+      return image;
+    }
+  }
+
+  if (Array.isArray(image)) {
+    return getImageUrl(image[0]);
+  }
+
+  return image?.url || image?.secure_url || "";
+};
+
   const statusArray = ["All", "Processing", "Shipped", "Delivered", "Cancelled"]
 
   const {authUser} = useSelector((state => state.auth));
   const navigateTo = useNavigate()
 
-  if(!authUser) return navigateTo("/products");
+  // if(!authUser) return navigateTo("/products");
+
+  // AI CODE 
+  if (!authUser) return <Navigate to="/products" replace />;
 
 
   return <>
@@ -204,8 +232,9 @@ const Orders = () => {
                                   alt={item.title} 
                                   className="w-16 h-16 object-cover rounded-lg" 
                                   /> */}
-
-                                  <img 
+                                  
+                                  {/*AI CODE */}
+                                  {/* <img 
                                    src={
                                    typeof item.image === "string"
                                    ? item.image
@@ -213,9 +242,19 @@ const Orders = () => {
                                    } 
                                    alt={item.title} 
                                    className="w-16 h-16 object-cover rounded-lg"
-                                  />
+                                  /> */}
+                                  
+                                  {/*AI CODE */}
+                                  <img
+                                   src={getImageUrl(item.image)}
+                                   alt={item.title || "Product"}
+                                   className="w-16 h-16 object-cover rounded-lg"
+                                   onError={() => {
+                                   console.log("Image failed:", item.image);
+                                   }}
+                                   />
 
-                                  <div className="flex min-w-0" >
+                                  <div className="flex-1 min-w-0" >
 
                                     <h4 className="font-medium text-foreground truncate" >{item.title}</h4>
                                     <p className="text-sm text-muted-foreground" >Quantity: {item.quantity}</p>
@@ -256,7 +295,7 @@ const Orders = () => {
                         Reorder
                       </button>
                     </>
-                  )}
+                   )} 
 
 
                   {/* {order.status === "Processing" && (

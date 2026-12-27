@@ -18,9 +18,7 @@ const Payment = () => {
   const [stripePromise, setStripePromise] = useState(null);
 
   useEffect(() => {
-    loadStripe(
-      
-    )
+    loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY)
     .then(stripe => setStripePromise(stripe))
     .catch(err => console.log(err)
     )
@@ -47,7 +45,7 @@ const total = cart.reduce(
 
 let totalWithTax = total + total * 0.18;
 
-if(total > 50){
+if(total < 50){
   totalWithTax += 2;
 }
 
@@ -417,7 +415,8 @@ if(cart.length === 0){
                       </span>
                       <span 
                       className="text-green-500" >
-                        {totalWithTax >= 50 ? "Free" : "$2"}
+                        {/* {totalWithTax >= 50 ? "Free" : "$2"} */}
+                        {total >= 50 ? "Free" : "$2"}
                       </span>
                   </div>
 
