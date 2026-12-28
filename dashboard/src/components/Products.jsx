@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Header from "./Header";
 import UpdateProductModal from "../modals/UpdateProductModal";
 import ViewProductModal from "../modals/ViewProductModal";
-import { toggleCreateProductModal, toggleUpdateProductModal, toggleViewProductModel } from "../store/slices/extraSlice";
+import { toggleCreateProductModal, toggleUpdateProductModal, toggleViewProductModal } from "../store/slices/extraSlice";
 import { fetchAllProducts } from "../store/slices/productsSlice";
 import { deleteProduct } from "../store/slices/productsSlice";
 
@@ -92,7 +92,7 @@ const Products = () => {
                                     <tr key={index} className="border-t hover:bg-gray-50"
                                     onClick={() => {
                                       setSelectedProduct(product);
-                                      dispatch(toggleViewProductModel())
+                                      dispatch(toggleViewProductModal())
                                     }}
                                      >
                                       <td className="py-3 px-4" >
@@ -205,6 +205,7 @@ const Products = () => {
     {isCreateProductModalOpened && <CreateProductModal/>}
     {isUpdateProductModalOpened && <UpdateProductModal selectedProduct = {selectedProduct}/>}
     {isViewProductModalOpened && <ViewProductModal selectedProduct = {selectedProduct}/>}
+    {/* {isViewProductModalOpened && selectedProduct && ( <ViewProductModal selectedProduct = {selectedProduct}/>)} */}
     
   
   </>;

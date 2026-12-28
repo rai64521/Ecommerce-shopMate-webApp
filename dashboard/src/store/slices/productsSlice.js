@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../lib/axios";
 import { toast } from "react-toastify";
-import { toggleCreateProductModal, toggleUpdateProductModal } from "./extraSlice";
+import { toggleCreateProductModal, toggleUpdateProductModal, toggleViewProductModal} from "./extraSlice";
+
 
 const productSlice = createSlice({
   name: "product",

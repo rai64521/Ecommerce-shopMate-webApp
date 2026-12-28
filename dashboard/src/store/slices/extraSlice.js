@@ -13,16 +13,16 @@ const extraSlice = createSlice({
     toggleComponent: (state, action) => {
       state.openedComponent = action.payload;
     },
-    toggleNevbar: (state, action) => {
+    toggleNevbar: (state) => {
       state.isNavbarOpened = !state.isNavbarOpened;
     },
-    toggleCreateProductModal: (state, action) => {
-      state.isViewProductModalOpened = !state.isCreateProductModalOpened;
+    toggleCreateProductModal: (state) => {
+      state.isCreateProductModalOpened = !state.isCreateProductModalOpened;
     },
-    toggleViewProductModel: (state, action) => {
+    toggleViewProductModal: (state) => {
       state.isViewProductModalOpened = !state.isViewProductModalOpened;
     },
-    toggleUpdateProductModal: (state, action) => {
+    toggleUpdateProductModal: (state) => {
       state.isUpdateProductModalOpened = !state.isUpdateProductModalOpened;
     }
   },
@@ -33,7 +33,7 @@ export const {
   toggleCreateProductModal,
   toggleNevbar,
   toggleUpdateProductModal,
-  toggleViewProductModel
+  toggleViewProductModal
 
 } = extraSlice.actions;
 
