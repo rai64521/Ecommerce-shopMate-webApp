@@ -30,25 +30,24 @@ function App() {
 
   const renderDashboardContent = () => {
     switch (openedComponent) {
-      case "Dashboardd":
-        <Dashboard/>  
-        break;
+      case "Dashboard":
+        return <Dashboard/>  
+        
       case "Orders":
-        <Orders/>  
-        break;
+        return <Orders/>  
+       
       case "Users":
-        <Users/>  
-        break;
+        return <Users/>  
+        
       case "Profile":
-        <Profile/>  
-        break;
+        return <Profile/>  
+        
       case "Products":
-        <Products/>  
-        break;
+        return <Products/>  
+        
     
       default:
-        return <Profile/>
-        // return <Dashboard/>
+        return <Dashboard/>
     }
   }
 
