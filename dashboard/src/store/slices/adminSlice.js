@@ -84,7 +84,7 @@ export const fetchAllUsers = (page) => async (dispatch) => {
 };
 
 
-export const deleteUsers = (id,page) => async (dispatch, getState) => {
+export const deleteUser = (id,page) => async (dispatch, getState) => {
   dispatch(adminSlice.actions.deleteUserRequest());
   await axiosInstance.get(`/admin/delete/${id}`)
   .then((res) => {
