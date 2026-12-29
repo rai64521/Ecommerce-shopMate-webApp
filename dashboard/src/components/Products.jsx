@@ -51,7 +51,7 @@ const Products = () => {
   <main className="p-[10px] pl-[10px] md:pl-[17rem] w-full " >
     <div className="flex-1 md:p-6" >
         <Header/>
-        <h1 className="text-2xl font-bold" >All Use</h1>
+        <h1 className="text-2xl font-bold" >All Products</h1>
         <p className="text-sm text-gray-600 mb-6" >Manage all your website users. </p>
 
 
