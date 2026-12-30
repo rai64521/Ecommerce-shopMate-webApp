@@ -124,7 +124,7 @@ const app = express();
 config({ path: "./config/config.env" });
 
 // Stripe instance
-
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 // CORS
 app.use(cors({

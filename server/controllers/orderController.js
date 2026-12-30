@@ -5,7 +5,7 @@ import {generatePaymentIntent} from "../utils/generatePaymentIntent.js"
 
 import Stripe from "stripe";
 
-
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export const placeNewOrder = catchAsyncError(async (req, res, next) => {
     const {full_name, state, city, country, address, pincode, phone, orderedItems} = req.body;
