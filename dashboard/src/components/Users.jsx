@@ -28,7 +28,7 @@ const Users = () => {
     }
   }, [maxPage, page]);
 
-  const handleDeleteUser = () => {
+  const handleDeleteUser = (id) => {
     // if(totalUsers === 11){
     //   setMaxPage(1);
     // }

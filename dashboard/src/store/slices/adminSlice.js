@@ -60,7 +60,7 @@ export const adminSlice = createSlice({
       state.totalUsersCount = action.payload.totalUsersCount;
       state.monthlySales = action.payload.monthlySales;
       // state.orderStatusCounts = action.payload.orderStatusCounts;
-      state.orderStatusCounts = action.payload.orderStatusCounts || {};
+      state.orderStatusCounts = action.payload.orderStatusCount || {};
       state.topSellingProducts = action.payload.topSellingProducts;
       state.lowStockProducts = action.payload.lowStockProducts?.length;
       state.revenueGrowth = action.payload.revenueGrowth;
@@ -87,7 +87,7 @@ export const fetchAllUsers = (page) => async (dispatch) => {
 
 export const deleteUser = (id,page) => async (dispatch, getState) => {
   dispatch(adminSlice.actions.deleteUserRequest());
-  await axiosInstance.get(`/admin/delete/${id}`)
+  await axiosInstance.delete(`/admin/delete/${id}`)
   .then((res) => {
     dispatch(adminSlice.actions.deleteUserSuccess(id));
     toast.success(res.data.message || "User deleted successfully");

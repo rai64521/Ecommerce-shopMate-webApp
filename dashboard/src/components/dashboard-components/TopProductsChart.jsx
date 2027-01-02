@@ -80,7 +80,7 @@ const TopProductsChart = () => {
             isAnimationActive={false} 
             onMouseEnter={()=>{}} 
             onMouseLeave={()=>{}}
-            />
+            >
 
             {
               topSellingProducts.slice(0,3).map((entry, index) => {
@@ -97,6 +97,7 @@ const TopProductsChart = () => {
                 )
               })
             }
+            </Bar>
 
           </BarChart>
 
